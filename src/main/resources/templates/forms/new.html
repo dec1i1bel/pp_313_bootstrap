@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Добавление или изменения пользователя</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<h1>Добавление или изменения пользователя</h1>
+<form th:action="${user.userId == null} ? @{/admin/forms/new} : @{/admin/{id}(id=${user.userId})}"
+      th:object="${user}" method="post">
+
+    <ul th:if="${#fields.hasErrors('*')}">
+        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+    </ul>
+
+    <input type="hidden" th:field="*{userId}">
+    <input th:field="*{name}" placeholder="Имя">
+    <input th:field="*{email}" placeholder="Email">
+    <input th:field="*{phone}" placeholder="Телефон">
+    <input th:field="*{password}" type="password" placeholder="Пароль">
+
+    <div th:each="r : ${roles}">
+        <input type="checkbox" name="roleIds" th:value="${r.roleId}"
+               th:checked="${user.roles.contains(r)}">
+        <span th:text="${r.name}"></span>
+    </div>
+
+    <button type="submit">Сохранить</button>
+</form>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

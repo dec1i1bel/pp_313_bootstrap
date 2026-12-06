@@ -1,0 +1,20 @@
+<!--Атрибут th:fragment="header" задаёт имя фрагмента. Всё остальное в файле (<html>, <body>) при подключении отбрасывается, берётся только содержимое тега с th:fragment.-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<body>
+<header th:fragment="header">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <a  class="btn-header-main" th:href="@{/}">Главная</a> |
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админка</a> |
+
+    <span sec:authorize="isAuthenticated()">
+        <a th:href="@{/user}"><span sec:authentication="name"></span></a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit">Выйти</button>
+        </form>
+    </span>
+
+    <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Войти</a>
+</header>
+</body>
+</html>
