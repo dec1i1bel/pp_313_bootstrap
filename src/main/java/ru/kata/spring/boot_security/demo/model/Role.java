@@ -89,4 +89,12 @@ public class Role implements GrantedAuthority {
         }
         return name.startsWith("ROLE_") ? name : "ROLE_" + name;
     }
+
+    public String getTitle() {
+        if (name == null || name.isBlank()) {
+            return "_";
+        }
+        String n = name.replace("ROLE_", "").toLowerCase(Locale.ROOT);
+        return Character.toUpperCase(n.charAt(0)) + n.substring(1);
+    }
 }

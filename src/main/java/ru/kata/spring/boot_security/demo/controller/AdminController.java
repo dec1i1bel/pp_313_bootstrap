@@ -30,7 +30,14 @@ public class AdminController {
 
 //    LIST
     @GetMapping
-    public String listUsers(Model model) {
+    public String listUsers(
+            @RequestParam(required = false) String role,
+            Model model
+    ) {
+        if (role == null) {
+            return "redirect:/admin?role=ROLE_ADMIN";
+        }
+        model.addAttribute("role", role);
         model.addAttribute("users", userService.findAll());
         return "admin";
     }

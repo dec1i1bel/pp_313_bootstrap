@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<html xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="footer">
-    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админка</a>
-</header>
+<footer th:fragment="footer">
+    <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</footer>
 </body>
 </html>

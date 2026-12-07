@@ -41,14 +41,22 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         http
                 .authorizeRequests()
                 .antMatchers("/", "/index").permitAll()
+                .antMatchers("/webjars/**", "/css/**", "/js/**", "/images/**").permitAll()
                 .antMatchers("/admin/**").hasRole("ADMIN")
                 .antMatchers("/user/**").hasAnyRole("USER", "ADMIN")
                 .anyRequest().authenticated()
                 .and()
-                .formLogin().successHandler(successUserHandler)
-                .permitAll()
+                .formLogin()
+//                    GET
+                    .loginPage("/login")
+//                    POST
+                    .loginProcessingUrl("/login")
+                    .successHandler(successUserHandler)
+                    .failureUrl("/login?error")
+                    .permitAll()
                 .and()
                 .logout()
-                .permitAll();
+                    .logoutSuccessUrl("/login?logout")
+                    .permitAll();
     }
 }

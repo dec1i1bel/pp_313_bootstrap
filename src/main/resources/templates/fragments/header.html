@@ -1,20 +1,53 @@
-<!--Атрибут th:fragment="header" задаёт имя фрагмента. Всё остальное в файле (<html>, <body>) при подключении отбрасывается, берётся только содержимое тега с th:fragment.-->
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
-<body>
-<header th:fragment="header">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body class="bg-light">
+
+<th:block th:fragment="styles">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <a  class="btn-header-main" th:href="@{/}">Главная</a> |
-    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админка</a> |
+</th:block>
 
-    <span sec:authorize="isAuthenticated()">
-        <a th:href="@{/user}"><span sec:authentication="name"></span></a>
-        <form th:action="@{/logout}" method="post" style="display:inline">
-            <button type="submit">Выйти</button>
-        </form>
-    </span>
+<!-- Верхняя панель -->
+<nav th:fragment="top-panel" class="navbar navbar-expand navbar-dark bg-dark px-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+        <span class="navbar-text text-white fs-5">
+            <strong sec:authentication="name"></strong>
+            with roles:
+            <span th:each="a : ${#authentication.authorities}"
+                  th:text="${#strings.replace(a.authority, 'ROLE_', '')} + ' '"></span>
+        </span>
+            <form th:action="@{/logout}" method="post" class="ms-auto m-0">
+                <button type="submit" class="btn btn-link nav-link text-secondary">Logout</button>
+            </form>
+    </div>
+</nav>
 
-    <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Войти</a>
-</header>
+<!-- Боковое меню ролей -->
+<aside th:fragment="left-panel" class="col-12 col-md-2 bg-white pt-3 min-vh-100">
+    <div class="nav nav-pills flex-column">
+        <a class="nav-link"
+           th:each="a : ${#authentication.authorities}"
+           th:href="@{/admin(role=${a.authority})}"
+           th:text="${a.title}"
+           th:classappend="${param.role != null and param.role[0] == a.authority} ? 'active'"
+        ></a>
+    </div>
+</aside>
+
+<!-- Вкладки -->
+<ul th:fragment="top-tabs" class="nav nav-tabs" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab"
+                data-bs-target="#users-table" type="button" role="tab">Users table</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab"
+                data-bs-target="#new-user" type="button" role="tab">New User</button>
+    </li>
+</ul>
+
 </body>
 </html>

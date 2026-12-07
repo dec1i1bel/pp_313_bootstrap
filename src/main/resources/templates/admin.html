@@ -1,34 +1,19 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <meta charset="UTF-8">
-    <title>Пользователи</title>
+    <title>Admin panel</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
 </head>
-<body>
-<div th:replace="~{fragments/header :: header}"></div>
-<table>
-    <tr><th>ID</th><th>Имя</th><th>Email</th><th>Телефон</th><th>Роли</th><th></th></tr>
-    <tr th:each="u : ${users}">
-        <td th:text="${u.userId}"></td>
-        <td th:text="${u.name}"></td>
-        <td th:text="${u.email}"></td>
-        <td th:text="${u.phone}"></td>
-        <td>
-            <span th:each="r : ${u.roles}" th:text="${r.name} + ' '"></span>
-        </td>
-        <td>
-            <a th:href="@{/admin/{id}/edit(id=${u.userId})}">Изменить</a>
-            <form th:action="@{/admin/{id}/delete(id=${u.userId})}" method="post" style="display:inline">
-                <button type="submit">Удалить</button>
-            </form>
-        </td>
-    </tr>
-</table>
-<a th:href="@{/admin/forms/new}">Добавить</a>
-<br>
-<form th:action="@{/logout}" method="post">
-    <button type="submit">Выйти</button>
-</form>
+<body class="bg-light">
+<div th:replace="~{fragments/header :: top-panel}"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div th:replace="~{fragments/header :: left-panel}"></div>
+
+    </div>
+</div>
+
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>
