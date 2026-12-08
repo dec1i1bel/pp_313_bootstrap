@@ -12,6 +12,7 @@ public interface UserDao {
     void delete(long id);
 
     User findById(long id);
+
     User findByEmail(String email);
 
     List<User> findAll();

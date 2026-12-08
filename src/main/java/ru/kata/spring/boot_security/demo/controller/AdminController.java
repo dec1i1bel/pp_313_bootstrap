@@ -28,69 +28,43 @@ public class AdminController {
         this.roleService = roleService;
     }
 
-//    LIST
-    @GetMapping
-    public String listUsers(
-            @RequestParam(required = false) String role,
-            Model model
-    ) {
-        if (role == null) {
-            return "redirect:/admin?role=ROLE_ADMIN";
-        }
-        model.addAttribute("role", role);
+    @GetMapping()
+    public String listUsers(Model model) {
+        model.addAttribute("roles", roleService.findAll());
+        model.addAttribute("user", new User());
         model.addAttribute("users", userService.findAll());
         return "admin";
     }
 
-//    CREATE
-    @GetMapping("/forms/new")
-    public String createUserForm(Model model) {
-        model.addAttribute("user", new User());
-        model.addAttribute("roles", roleService.findAll());
-        return "forms/new";
-    }
-
-    @PostMapping("/forms/new")
+    @PostMapping()
     public String createUser(
             @ModelAttribute("user") @Valid User user,
             BindingResult result, Model model,
             @RequestParam(name = "roleIds", required = false) List<Long> roleIds
     ) {
         if (result.hasErrors()) {
-//            Юзеров не нужно добавлять, они уже есть в result через BindingResult
             model.addAttribute("roles", roleService.findAll());
-            return "forms/new";
+            return "redirect:/admin";
         }
         userService.add(user, roleIds);
         return "redirect:/admin";
     }
 
-//    UPDATE
-    @GetMapping("/{id}/edit")
-    public String editUserForm(@PathVariable Long id, Model model) {
-        model.addAttribute("user", userService.findById(id));
-        model.addAttribute("roles", roleService.findAll());
-        return "forms/new";
-    }
-
-    @PostMapping("/{id}")
+    @PostMapping("/{id}/edit")
     public String updateUser(
-            @PathVariable Long id,
             @ModelAttribute("user") @Valid User user,
-            BindingResult result, Model model,
+            BindingResult result,
             @RequestParam(name = "roleIds", required = false) List<Long> roleIds
     ) {
         if (result.hasErrors()) {
-            model.addAttribute("roles", roleService.findAll());
-            return "forms/new";
+            return "redirect:/admin";
         }
         userService.update(user, roleIds);
         return "redirect:/admin";
     }
 
-    //    DELETE
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id) {
+    public String deleteUser(@PathVariable("id") Long id) {
         userService.delete(id);
         return "redirect:/admin";
     }

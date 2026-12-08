@@ -34,18 +34,17 @@ public class TestDataInitializer implements CommandLineRunner {
         Role adminRole = findOrCreateRole("ROLE_ADMIN");
         Role userRole = findOrCreateRole("ROLE_USER");
 
-        createIfAbsent("Admin", "+79990000000", "admin@mail.ru", Set.of(adminRole, userRole), "admin");
-        createIfAbsent("User 1", "+79990000001", "user1@mail.ru", Set.of(userRole), "user1");
-        createIfAbsent("User 2", "+79990000002", "user2@mail.ru", Set.of(userRole), "user2");
+        createIfAbsent("Админ", "Фамилия 1", 21,  "admin@mail.ru", Set.of(adminRole, userRole), "admin");
+        createIfAbsent("User 1", "Фамилия 2", 22, "user1@mail.ru", Set.of(userRole), "user1");
+        createIfAbsent("User 2", "Фамилия 3", 23, "user2@mail.ru", Set.of(userRole), "user2");
     }
 
-    private void createIfAbsent(String name, String phone, String email, Set<Role> roles, String rawPassword) {
+    private void createIfAbsent(String name, String lastName, int age, String email, Set<Role> roles, String rawPassword) {
         if (userService.findByEmail(email) != null) {
             return;
         }
-        User user = new User(name, phone, email);
+        User user = new User(name, lastName, age, email, rawPassword);
         user.setRoles(new HashSet<>(roles));
-        user.setPassword(passwordEncoder.encode(rawPassword));
         userService.add(user);
     }
 

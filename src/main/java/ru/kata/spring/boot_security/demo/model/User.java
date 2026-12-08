@@ -14,8 +14,9 @@ import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.Email;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import java.util.Collection;
 import java.util.Comparator;
@@ -37,13 +38,14 @@ public class User implements UserDetails {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Pattern(
-            regexp = "^(\\+7|8)\\d{10}$",
-            message = "Некорректный формат телефона. Поддерживаемые: +7XXXXXXXXXX или 8XXXXXXXXXX"
-    )
-    @Size(max = 12)
-    @Column(name = "phone", length = 12, unique = true)
-    private String phone;
+    @Size(max = 100)
+    @Column(name = "last_name", length = 100)
+    private String lastName;
+
+    @Min(value = 5, message = "Возраст не может быть меньше 5 лет")
+    @Max(value = 120, message = "Возраст не может быть больше 120 лет")
+    @Column(name = "age")
+    private Integer age;
 
     @NotBlank(message = "Email не может быть пустым")
     @Email(
@@ -69,30 +71,29 @@ public class User implements UserDetails {
     public User() {
     }
 
-    public User(Long id, String name, String phone, String email, String password) {
+    public User(Long id, String name, String lastName, Integer age, String email, String password) {
         this.user_id = id;
         this.name = name;
-        this.phone = phone;
+        this.lastName = lastName;
+        this.age = age;
         this.email = email;
         this.password = password;
     }
 
-    public User(String name, String phone, String email, String password) {
-        this.name = name;
-        this.phone = phone;
-        this.email = email;
-        this.password = password;
+    public User(String name, String lastName, int age, String email, String password) {
+        this(null, name, lastName, age, email, password);
     }
 
-    public User(Long id, String name, String phone, String email) {
-        this.user_id = id;
-        this.name = name;
-        this.phone = phone;
-        this.email = email;
+    public User(Long id, String name, String lastName, int age, String email) {
+        this(id, name, lastName, age, email, null);
     }
 
-    public User(String name, String phone, String email) {
-        this(null, name, phone, email, null);
+    public User(String name, String email) {
+        this(null, name, null, null, email, null);
+
+    }
+    public User(String name, String lastName, Integer age, String email) {
+        this(null, name, lastName, age, email, null);
     }
 
     public Long getUserId() {
@@ -111,12 +112,20 @@ public class User implements UserDetails {
         this.name = name;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getLastName() {
+        return lastName;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public void setAge(Integer age) {
+        this.age = age;
     }
 
     public String getEmail() {
@@ -181,7 +190,8 @@ public class User implements UserDetails {
         return "User{" +
                 "user_id=" + user_id +
                 ", name='" + name + '\'' +
-                ", phone='" + phone + '\'' +
+                ", last_name='" + lastName + '\'' +
+                ", age='" + age + '\'' +
                 ", email='" + email + '\'' +
                 ", roles='" + roles + '\'' +
                 '}';
@@ -192,11 +202,11 @@ public class User implements UserDetails {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         User user = (User) o;
-        return Objects.equals(phone, user.phone) && Objects.equals(email, user.email);
+        return Objects.equals(email, user.email);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(phone, email);
+        return Objects.hash(email);
     }
 }

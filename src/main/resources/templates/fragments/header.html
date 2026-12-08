@@ -14,10 +14,14 @@
 <nav th:fragment="top-panel" class="navbar navbar-expand navbar-dark bg-dark px-3">
     <div class="container-fluid d-flex justify-content-between align-items-center px-3">
         <span class="navbar-text text-white fs-5">
-            <strong sec:authentication="name"></strong>
+            <strong><a class="text-decoration-none"
+                    th:href="@{/user}"
+                    sec:authentication="name">
+            </a></strong>
             with roles:
             <span th:each="a : ${#authentication.authorities}"
-                  th:text="${#strings.replace(a.authority, 'ROLE_', '')} + ' '"></span>
+                  th:text="${#strings.replace(a.authority, 'ROLE_', '')} + ' '"
+                  ></span>
         </span>
             <form th:action="@{/logout}" method="post" class="ms-auto m-0">
                 <button type="submit" class="btn btn-link nav-link text-secondary">Logout</button>
@@ -25,27 +29,42 @@
     </div>
 </nav>
 
-<!-- Боковое меню ролей -->
-<aside th:fragment="left-panel" class="col-12 col-md-2 bg-white pt-3 min-vh-100">
+<aside th:fragment="left-panel-admin" class="col-12 col-md-2 bg-white pt-3 min-vh-100">
     <div class="nav nav-pills flex-column">
-        <a class="nav-link"
-           th:each="a : ${#authentication.authorities}"
-           th:href="@{/admin(role=${a.authority})}"
-           th:text="${a.title}"
-           th:classappend="${param.role != null and param.role[0] == a.authority} ? 'active'"
-        ></a>
+        <a class="nav-link active" th:href="@{/admin}">Admin</a>
+        <a class="nav-link" th:href="@{/user}">User</a>
     </div>
+</aside>
+
+<aside th:fragment="left-panel-user" class="col-12 col-md-2 bg-white pt-3 min-vh-100">
+    <ul class="list-group">
+        <li class="list-group-item active">User</li>
+    </ul>
 </aside>
 
 <!-- Вкладки -->
 <ul th:fragment="top-tabs" class="nav nav-tabs" id="adminTabs" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active" data-bs-toggle="tab"
-                data-bs-target="#users-table" type="button" role="tab">Users table</button>
+        <button
+                class="nav-link active"
+                data-bs-toggle="tab"
+                id="tab-users-table"
+                aria-controls="users-table"
+                aria-selected="true"
+                data-bs-target="#users-table"
+                type="button"
+                role="tab">Users table</button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link" data-bs-toggle="tab"
-                data-bs-target="#new-user" type="button" role="tab">New User</button>
+        <button
+                class="nav-link"
+                data-bs-toggle="tab"
+                id="tab-new-user"
+                aria-controls="new-user"
+                aria-selected="false"
+                data-bs-target="#new-user"
+                type="button"
+                role="tab">New User</button>
     </li>
 </ul>
 
