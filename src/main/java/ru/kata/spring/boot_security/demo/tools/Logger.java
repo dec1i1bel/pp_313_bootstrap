@@ -28,7 +28,8 @@ public class Logger {
                     StandardOpenOption.APPEND
             );
         } catch (IOException e) {
-            return;
+            System.err.println("Не удалось записать лог в файл " + fileName + ".log: " + e);
+            System.err.print(message);
         }
     }
 }

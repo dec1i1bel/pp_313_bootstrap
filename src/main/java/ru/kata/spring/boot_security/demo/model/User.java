@@ -88,12 +88,20 @@ public class User implements UserDetails {
         this(id, name, lastName, age, email, null);
     }
 
-    public User(String name, String email) {
-        this(null, name, null, null, email, null);
-
-    }
     public User(String name, String lastName, Integer age, String email) {
         this(null, name, lastName, age, email, null);
+    }
+
+    public User(Long id, String name, String email, String password) {
+        this(id, name, null, null, email, password);
+    }
+
+    public User(String name, String email, String password) {
+        this(null, name, null, null, email, password);
+    }
+
+    public User(String name, String email) {
+        this(null, name, null, null, email, null);
     }
 
     public Long getUserId() {

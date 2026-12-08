@@ -11,8 +11,11 @@ import ru.kata.spring.boot_security.demo.dao.RoleDao;
 import ru.kata.spring.boot_security.demo.model.Role;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -128,5 +131,25 @@ public class RoleServiceImpTest {
 
         assertTrue(actual.isEmpty());
         verify(roleDao, times(1)).findAll();
+    }
+
+    @DisplayName("Role findSetByIds: returns the set")
+    @Test
+    void findSet_rolesFound() {
+        List<Long> roleIds = List.of(1L, 2L);
+        Set<Role> expected = new HashSet<>();
+
+        for (long id : roleIds) {
+            Role role = new Role(id, "ROLE_TEST_" + id);
+            expected.add(role);
+            when(roleDao.findById(id)).thenReturn(role);
+        }
+
+        Set<Role> actual = roleService.findSetByIds(roleIds);
+        assertEquals(expected, actual);
+
+        for (long id : roleIds) {
+            verify(roleDao, times(1)).findById(id);
+        }
     }
 }

@@ -10,11 +10,8 @@ import ru.kata.spring.boot_security.demo.dao.UserDao;
 import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 
-import javax.persistence.EntityNotFoundException;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class UserServiceImp implements UserService, UserDetailsService {
@@ -37,7 +34,13 @@ public class UserServiceImp implements UserService, UserDetailsService {
     @Override
     @Transactional
     public void add(User user, List<Long> roleIds) {
-        user.setRoles(loadRoles(roleIds));
+        for (Long id : roleIds) {
+            if (id <= 0) {
+                throw new IllegalArgumentException(String.format("Id %d must be upper than zero", id));
+            }
+        }
+
+        user.setRoles(roleService.findSetByIds(roleIds));
         userDao.add(user);
     }
 
@@ -56,7 +59,8 @@ public class UserServiceImp implements UserService, UserDetailsService {
     @Override
     @Transactional
     public void update(User user, List<Long> roleIds) {
-        user.setRoles(loadRoles(roleIds));
+        Set<Role> roleSet = roleService.findSetByIds(roleIds);
+        user.setRoles(roleSet);
         userDao.update(user);
     }
 
@@ -82,25 +86,6 @@ public class UserServiceImp implements UserService, UserDetailsService {
     @Transactional(readOnly = true)
     public List<User> findAll() {
         return userDao.findAll();
-    }
-
-    private Set<Role> loadRoles(List<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return new HashSet<>();
-        }
-
-        return ids.stream()
-                .map(id -> {
-                    if (id == null || id <= 0) {
-                        throw new IllegalArgumentException("Incorrect role id: " + id + " in list");
-                    }
-                    Role role = roleService.findById(id);
-                    if (role == null) {
-                        throw new EntityNotFoundException("Role not found by id: " + id);
-                    }
-                    return role;
-                })
-                .collect(Collectors.toSet());
     }
 
     @Override

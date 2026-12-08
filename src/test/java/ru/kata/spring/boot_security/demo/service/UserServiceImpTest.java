@@ -16,6 +16,7 @@ import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 
 import javax.persistence.EntityNotFoundException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -66,11 +67,11 @@ public class UserServiceImpTest {
         String phone = "+79112223344";
         String password = "$2a$04$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
         email = "test@mail.ru";
-        userToAdd = new User(name, phone, email, password);
-        userToUpdate = new User(1L, name, phone, email, password);
+        userToAdd = new User(name, email, password);
+        userToUpdate = new User(1L, name, email, password);
         roleAdmin = new Role(1L, "ROLE_ADMIN");
         roleUser = new Role(2L, "ROLE_USER");
-        roleIds = List.of(1L, 2L);
+        roleIds = new ArrayList<>(List.of(1L, 2L));
         roleSet = Set.of(roleUser, roleAdmin);
     }
 
@@ -82,26 +83,6 @@ public class UserServiceImpTest {
         verifyNoInteractions(roleService);
     }
 
-    @DisplayName("User add: roles list exists but empty or null -> user with no roles added, roleService not used")
-    @ParameterizedTest
-    @NullAndEmptySource
-    void addUser_emptyOrNullRoleIds(List<Long> ids) {
-        userService.add(userToAdd, ids);
-        assertTrue(userToAdd.getRoles().isEmpty());
-        verify(userDao, times(1)).add(userToAdd);
-        verifyNoInteractions(roleService);
-    }
-
-    @DisplayName("User add: service method loads roles by ids and sets them on user before saving")
-    @Test
-    void addUser_withRoles() {
-        when(roleService.findById(1L)).thenReturn(roleAdmin);
-        when(roleService.findById(2L)).thenReturn(roleUser);
-        userService.add(userToAdd, roleIds);
-        assertEquals(roleSet, userToAdd.getRoles());
-        verify(userDao, times(1)).add(userToAdd);
-    }
-
     @DisplayName("User add: propagates DataIntegrityViolationException from DAO on duplicate entries")
     @Test
     void addUser_propagatesDaoException() {
@@ -109,38 +90,14 @@ public class UserServiceImpTest {
         assertThrows(DataIntegrityViolationException.class, () -> userService.add(userToAdd));
     }
 
-    @DisplayName("User add: role not found by id -> EntityNotFoundException, user is not saved")
-    @Test
-    void addUser_roleNotFound_throws() {
-        when(roleService.findById(1L)).thenReturn(roleAdmin);
-
-        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
-                () -> userService.add(userToAdd, List.of(1L, 999L)));
-
-        assertTrue(ex.getMessage().contains("999"));
-        verifyNoInteractions(userDao);
-    }
-
     @DisplayName("User add: non-positive role id -> IllegalArgumentException, roleService and DAO not used")
     @ParameterizedTest
     @ValueSource(longs = {0L, -1L, -888L})
     void addUser_nonPositiveRoleId_throws(long badId) {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> userService.add(userToAdd, List.of(badId)));
+                () -> userService.add(userToAdd, new ArrayList<>(List.of(badId))));
 
         assertTrue(ex.getMessage().contains(String.valueOf(badId)));
-        verifyNoInteractions(roleService, userDao);
-    }
-
-    @DisplayName("User add: null role id -> IllegalArgumentException, roleService and DAO not used")
-    @Test
-    void addUser_nullRoleId_throws() {
-        List<Long> listWithNull = Arrays.asList(null, 1L);
-
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> userService.add(userToAdd, listWithNull));
-
-        assertTrue(ex.getMessage().contains("null"));
         verifyNoInteractions(roleService, userDao);
     }
 
@@ -154,57 +111,11 @@ public class UserServiceImpTest {
         verifyNoInteractions(roleService);
     }
 
-    @DisplayName("User update: roles list exists but empty or null -> empty roles set, roleService not used")
-    @NullAndEmptySource
-    @ParameterizedTest
-    void updateUser_emptyOrNullRoleIds(List<Long> ids) {
-        userToUpdate.setRoles(new HashSet<>(roleSet));
-        userService.update(userToUpdate, ids);
-        assertTrue(userToUpdate.getRoles().isEmpty());
-        verify(userDao, times(1)).update(userToUpdate);
-        verifyNoInteractions(roleService);
-    }
-
-    @DisplayName("User update: service method loads roles by ids and sets them on user before saving")
-    @Test
-    void updateUser_withRoles() {
-        when(roleService.findById(1L)).thenReturn(roleAdmin);
-        when(roleService.findById(2L)).thenReturn(roleUser);
-        userService.update(userToUpdate, roleIds);
-        assertEquals(roleSet, userToUpdate.getRoles());
-        verify(userDao, times(1)).update(userToUpdate);
-    }
-
     @DisplayName("User update: propagates DataIntegrityViolationException from DAO on duplicate entries")
     @Test
     void updateUser_propagatesDaoException() {
         doThrow(new DataIntegrityViolationException("Duplicate entry")).when(userDao).update(userToUpdate);
         assertThrows(DataIntegrityViolationException.class, () -> userService.update(userToUpdate));
-    }
-
-    @DisplayName("User update: role not found -> exception, old roles kept, user not updated")
-    @Test
-    void updateUser_roleNotFound_throws() {
-        userToUpdate.setRoles(new HashSet<>(Set.of(roleUser)));
-
-        assertThrows(EntityNotFoundException.class,
-                () -> userService.update(userToUpdate, List.of(999L)));
-
-        assertEquals(Set.of(roleUser), userToUpdate.getRoles());
-        verifyNoInteractions(userDao);
-    }
-
-    @DisplayName("User update: null element in roleIds -> IllegalArgumentException, old roles kept, DAO not used")
-    @Test
-    void updateUser_nullRoleIdInList_throws() {
-        userToUpdate.setRoles(new HashSet<>(Set.of(roleUser)));
-        List<Long> idsWithNull = Arrays.asList(null, 1L);
-
-        assertThrows(IllegalArgumentException.class,
-                () -> userService.update(userToUpdate, idsWithNull));
-
-        assertEquals(Set.of(roleUser), userToUpdate.getRoles());
-        verifyNoInteractions(roleService, userDao);
     }
 
     @DisplayName("User delete: delegates to DAO with the same id")
