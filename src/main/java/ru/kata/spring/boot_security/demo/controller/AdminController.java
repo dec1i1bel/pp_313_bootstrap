@@ -1,7 +1,6 @@
 package ru.kata.spring.boot_security.demo.controller;
 
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -9,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.ModelAndView;
 import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
@@ -20,6 +20,8 @@ import java.util.List;
 @RequestMapping("/admin")
 public class AdminController {
 
+    private static final String REDIRECT_ADMIN = "redirect:/admin";
+
     private final UserService userService;
     private final RoleService roleService;
 
@@ -29,43 +31,46 @@ public class AdminController {
     }
 
     @GetMapping()
-    public String listUsers(Model model) {
-        model.addAttribute("roles", roleService.findAll());
-        model.addAttribute("user", new User());
-        model.addAttribute("users", userService.findAll());
-        return "admin";
+    public ModelAndView listUsers() {
+        ModelAndView modelAndView = new ModelAndView("/admin");
+        modelAndView.addObject("roles", roleService.findAll());
+        modelAndView.addObject("user", new User());
+        modelAndView.addObject("users", userService.findAll());
+        return modelAndView;
     }
 
     @PostMapping()
-    public String createUser(
-            @ModelAttribute("user") @Valid User user,
-            BindingResult result, Model model,
-            @RequestParam(name = "roleIds", required = false) List<Long> roleIds
-    ) {
-        if (result.hasErrors()) {
-            model.addAttribute("roles", roleService.findAll());
-            return "redirect:/admin";
-        }
-        userService.add(user, roleIds);
-        return "redirect:/admin";
-    }
-
-    @PostMapping("/{id}/edit")
-    public String updateUser(
+    public ModelAndView createUser(
             @ModelAttribute("user") @Valid User user,
             BindingResult result,
             @RequestParam(name = "roleIds", required = false) List<Long> roleIds
     ) {
         if (result.hasErrors()) {
-            return "redirect:/admin";
+            ModelAndView mav = new ModelAndView(REDIRECT_ADMIN);
+            mav.addObject("roles", roleService.findAll());
+            return mav;
+        }
+        userService.add(user, roleIds);
+        return new ModelAndView(REDIRECT_ADMIN);
+    }
+
+    @PostMapping("/{id}/edit")
+    public ModelAndView updateUser(
+            @ModelAttribute("user") @Valid User user,
+            BindingResult result,
+            @RequestParam(name = "roleIds", required = false) List<Long> roleIds
+    ) {
+        ModelAndView mav = new ModelAndView(REDIRECT_ADMIN);
+        if (result.hasErrors()) {
+            return mav;
         }
         userService.update(user, roleIds);
-        return "redirect:/admin";
+        return mav;
     }
 
     @PostMapping("/{id}/delete")
-    public String deleteUser(@PathVariable("id") Long id) {
+    public ModelAndView deleteUser(@PathVariable("id") Long id) {
         userService.delete(id);
-        return "redirect:/admin";
+        return new ModelAndView(REDIRECT_ADMIN);
     }
 }
