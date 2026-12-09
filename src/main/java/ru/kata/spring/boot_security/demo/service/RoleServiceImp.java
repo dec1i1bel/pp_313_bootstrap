@@ -16,7 +16,6 @@ public class RoleServiceImp implements RoleService {
 
     private final RoleDao roleDao;
 
-    @Autowired
     public RoleServiceImp(RoleDao roleDao) {
         this.roleDao = roleDao;
     }

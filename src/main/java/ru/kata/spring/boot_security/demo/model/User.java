@@ -3,6 +3,7 @@ package ru.kata.spring.boot_security.demo.model;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -60,12 +61,16 @@ public class User implements UserDetails {
     @Column(nullable = false, length = 255)
     private String password; // хеш пароля
 
-//    FetchType.EAGER - жадная загрузка. Иначе getAuthorities() вызовется вне сессии и будет LazyInitializationException
 //    В Role не создаётся связываемое поле. Это однонаправленная связь, достаточно для Spring Security
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "users_roles",
+    @ManyToMany(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
+    @JoinTable(
+            name = "users_roles",
             joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "role_id"))
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
     private Set<Role> roles = new HashSet<>();
 
     public User() {

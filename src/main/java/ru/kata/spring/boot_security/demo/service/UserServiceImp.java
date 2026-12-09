@@ -1,6 +1,5 @@
 package ru.kata.spring.boot_security.demo.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -19,7 +18,6 @@ public class UserServiceImp implements UserService, UserDetailsService {
     private final UserDao userDao;
     private final RoleService roleService;
 
-    @Autowired
     public UserServiceImp(UserDao userDao, RoleService roleService) {
         this.userDao = userDao;
         this.roleService = roleService;
